@@ -1,0 +1,269 @@
+<section class="hero" aria-labelledby="page-title">
+  <div class="hero-copy">
+    <p class="eyebrow"><span class="eyebrow-line"></span> Make room for somewhere new</p>
+    <h1 id="page-title">Your next trip<br /><em>starts here.</em></h1>
+    <p class="hero-description">
+      Compare thoughtfully priced flights and spend less time planning the way there.
+    </p>
+  </div>
+  <div class="hero-art" aria-hidden="true">
+    <div class="sun-disc"></div>
+    <div class="orbit orbit-one"></div>
+    <div class="orbit orbit-two"></div>
+    <div class="route-dot route-dot-one"></div>
+    <div class="route-dot route-dot-two"></div>
+    <div class="plane-mark">
+      <svg viewBox="0 0 48 48" fill="none">
+        <path d="m41 8-9.7 31-7-12.3L12 21 41 8Z" fill="currentColor" />
+        <path d="m24.3 26.7 8.4-8.4" stroke="#F7F2E9" stroke-width="2" stroke-linecap="round" />
+      </svg>
+    </div>
+    <span class="art-label art-label-left">JFK</span>
+    <span class="art-label art-label-right">Somewhere new</span>
+  </div>
+</section>
+
+<section class="search-card" aria-labelledby="search-title">
+  <div class="section-heading">
+    <span class="section-index">01</span>
+    <div>
+      <h2 id="search-title">Where would you like to go?</h2>
+      <p>Choose your route and we’ll find the right flight for you.</p>
+    </div>
+  </div>
+
+  @if (state.routeNotice()) {
+    <div class="notice notice-error" role="alert">
+      <span>{{ state.routeNotice() }}</span>
+      <button type="button" class="text-button" (click)="state.dismissRouteNotice()">
+        Dismiss
+      </button>
+    </div>
+  }
+  @if (state.airportError()) {
+    <div class="notice notice-error" role="alert">
+      <span>{{ state.airportError() }}</span>
+      <button type="button" class="text-button" (click)="state.loadAirports()">Try again</button>
+    </div>
+  }
+
+  <form class="search-form" [formGroup]="searchForm" (ngSubmit)="searchFlights()" novalidate>
+    <div class="route-fields">
+      <div class="field-block">
+        <label for="origin">From</label>
+        <div class="select-wrap">
+          <select id="origin" formControlName="origin">
+            <option value="" disabled>Choose a departure airport</option>
+            @for (airport of state.airports(); track airport.code) {
+              <option [value]="airport.code">{{ airport.city }} · {{ airport.code }}</option>
+            }
+          </select>
+          <span class="select-chevron" aria-hidden="true">⌄</span>
+        </div>
+        @if (searchForm.controls.origin.touched && searchForm.controls.origin.invalid) {
+          <span class="field-error" id="origin-error">Choose a departure airport.</span>
+        }
+      </div>
+
+      <div class="route-swap" aria-hidden="true"><span>→</span></div>
+
+      <div class="field-block">
+        <label for="destination">To</label>
+        <div class="select-wrap">
+          <select id="destination" formControlName="destination">
+            <option value="" disabled>Choose an arrival airport</option>
+            @for (airport of state.airports(); track airport.code) {
+              <option [value]="airport.code">{{ airport.city }} · {{ airport.code }}</option>
+            }
+          </select>
+          <span class="select-chevron" aria-hidden="true">⌄</span>
+        </div>
+        @if (searchForm.controls.destination.touched && searchForm.controls.destination.invalid) {
+          <span class="field-error" id="destination-error">Choose an arrival airport.</span>
+        }
+        @if (
+          searchForm.hasError('sameAirport') &&
+          (searchForm.controls.origin.touched || searchForm.controls.destination.touched)
+        ) {
+          <span class="field-error" id="route-error">Choose two different airports.</span>
+        }
+      </div>
+    </div>
+
+    <div class="detail-fields">
+      <div class="field-block">
+        <label for="departure-date">Departure</label>
+        <input
+          id="departure-date"
+          type="date"
+          formControlName="departureDate"
+          [min]="earliestDeparture"
+        />
+        @if (
+          searchForm.controls.departureDate.touched &&
+          searchForm.controls.departureDate.hasError('required')
+        ) {
+          <span class="field-error">Choose a departure date.</span>
+        }
+        @if (
+          searchForm.controls.departureDate.touched &&
+          searchForm.controls.departureDate.hasError('minUtcDate')
+        ) {
+          <span class="field-error">Departure date must be today or later (UTC).</span>
+        }
+      </div>
+      <div class="field-block">
+        <label for="passengers">Travelers</label>
+        <input
+          id="passengers"
+          type="number"
+          formControlName="passengers"
+          min="1"
+          max="9"
+          inputmode="numeric"
+        />
+        @if (searchForm.controls.passengers.touched && searchForm.controls.passengers.invalid) {
+          <span class="field-error">Choose 1 to 9 travelers.</span>
+        }
+      </div>
+      <div class="field-block">
+        <label for="cabin-class">Cabin</label>
+        <div class="select-wrap">
+          <select id="cabin-class" formControlName="cabinClass">
+            @for (cabin of cabinOptions; track cabin.value) {
+              <option [value]="cabin.value">{{ cabin.label }}</option>
+            }
+          </select>
+          <span class="select-chevron" aria-hidden="true">⌄</span>
+        </div>
+      </div>
+      <button
+        class="search-button"
+        type="submit"
+        [disabled]="state.searching() || state.airportsLoading() || state.airports().length === 0"
+      >
+        @if (state.searching()) {
+          <span class="button-spinner" aria-hidden="true"></span> Searching
+        } @else {
+          <span>Search flights</span><span aria-hidden="true">↗</span>
+        }
+      </button>
+    </div>
+  </form>
+</section>
+
+@if (state.hasSearched()) {
+  <section
+    class="results-section"
+    id="results"
+    aria-labelledby="results-title"
+    [attr.aria-busy]="state.searching()"
+  >
+    <div class="results-heading">
+      <div>
+        <p class="eyebrow"><span class="eyebrow-line"></span> Search results</p>
+        <h2 id="results-title">
+          @if (state.searching()) {
+            Finding your flight
+          } @else {
+            {{ state.offers().length }} {{ state.offers().length === 1 ? 'flight' : 'flights' }} to
+            consider
+          }
+        </h2>
+      </div>
+      @if (state.offers().length > 0) {
+        <label class="sort-control">
+          <span>Sort by</span>
+          <select [formControl]="sortControl" aria-label="Sort flight options">
+            @for (option of sortOptions; track option.value) {
+              <option [value]="option.value">{{ option.label }}</option>
+            }
+          </select>
+        </label>
+      }
+    </div>
+
+    @if (state.searching()) {
+      <div class="state-card loading-card" role="status" aria-live="polite">
+        <span class="large-spinner" aria-hidden="true"></span>
+        <div>
+          <strong>Looking across our providers</strong
+          ><span>We’ll have your options in just a moment.</span>
+        </div>
+      </div>
+    } @else if (state.searchError()) {
+      <div class="state-card notice-error" role="alert">
+        <div>
+          <strong>We couldn’t find your flights</strong><span>{{ state.searchError() }}</span>
+        </div>
+        <button class="text-button" type="button" (click)="searchFlights()">Try again</button>
+      </div>
+    } @else if (state.showEmptyState()) {
+      <div class="state-card empty-card" role="status">
+        <span class="empty-icon" aria-hidden="true">✦</span>
+        <div>
+          <strong>No flights on this route yet</strong
+          ><span>Try another date or airport pair to explore more options.</span>
+        </div>
+      </div>
+    } @else {
+      <div class="offer-list">
+        @for (offer of state.sortedOffers(); track offer.offerId) {
+          <article class="offer-card">
+            <div class="offer-provider">
+              <span class="provider-monogram" aria-hidden="true">{{
+                offer.provider.slice(0, 1)
+              }}</span>
+              <div>
+                <strong>{{ offer.provider }}</strong><span>{{ offer.flightNumber }}</span>
+              </div>
+            </div>
+            <div class="offer-route">
+              <div class="route-point">
+                <span class="route-time">{{ offer.departureAt | airportLocalTime }}</span>
+                <span class="route-city">
+                  {{ airportCities().get(offer.originCode) ?? offer.originCode }}
+                </span>
+                <span class="route-code">{{ offer.originCode }} · local</span>
+              </div>
+              <div class="route-duration">
+                <span>{{ offer.durationMinutes | flightDuration }}</span>
+                <span class="route-line"><i></i></span>
+                <span>{{ offer.departureAt | airportLocalDate }}</span>
+              </div>
+              <div class="route-point route-point-end">
+                <span class="route-time">{{ offer.arrivalAt | airportLocalTime }}</span>
+                <span class="route-city">
+                  {{ airportCities().get(offer.destinationCode) ?? offer.destinationCode }}
+                </span>
+                <span class="route-code">{{ offer.destinationCode }} · local</span>
+              </div>
+            </div>
+            <div class="offer-price">
+              <span class="cabin-tag">{{
+                offer.cabinClass === 'FirstClass' ? 'First class' : offer.cabinClass
+              }}</span>
+              <strong>{{
+                offer.pricePerPassenger | currency: offer.currency : 'symbol-narrow' : '1.2-2'
+              }}</strong>
+              <span>per traveler</span>
+              <span class="total-price"
+                >{{ offer.totalPrice | currency: offer.currency : 'symbol-narrow' : '1.2-2' }} total
+                for {{ state.passengerCount() }}
+                {{ state.passengerCount() === 1 ? 'traveler' : 'travelers' }}</span
+              >
+            </div>
+            <button
+              class="choose-button"
+              type="button"
+              (click)="chooseFlight(offer)"
+              [attr.aria-label]="'Choose ' + offer.flightNumber + ' from ' + offer.provider"
+            >
+              Choose flight <span aria-hidden="true">→</span>
+            </button>
+          </article>
+        }
+      </div>
+    }
+  </section>
+}

@@ -1,0 +1,146 @@
+:host {
+  --ink: #17343a;
+  --ink-soft: #496168;
+  --muted: #76878a;
+  --line: #dfe7e2;
+  --paper: #fffefa;
+  --canvas: #f7f7f2;
+  --green: #1f514d;
+  --green-deep: #173d3b;
+  --green-soft: #e9f1eb;
+  --gold: #edb34f;
+  --error: #a1423e;
+  display: block;
+  min-height: 100vh;
+  color: var(--ink);
+}
+
+.topbar {
+  height: 76px;
+  background: #fffefa;
+  border-bottom: 1px solid rgba(23, 52, 58, 0.08);
+}
+
+.topbar-inner {
+  width: 100%;
+  max-width: var(--layout-content-max);
+  height: 100%;
+  margin-inline: auto;
+  padding-inline: var(--layout-gutter);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--green-deep);
+  text-decoration: none;
+  font-size: 22px;
+  font-weight: 750;
+  letter-spacing: -1.2px;
+}
+
+.brand-mark {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  color: var(--green);
+}
+
+.brand-mark svg {
+  width: 34px;
+  height: 34px;
+}
+
+.topbar-note {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 550;
+}
+
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #70a27d;
+  box-shadow: 0 0 0 4px #eaf2eb;
+}
+
+.page-shell {
+  max-width: var(--layout-content-max);
+  margin: 0 auto;
+  padding: 0 var(--layout-gutter);
+}
+
+.footer {
+  max-width: var(--layout-content-max);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 15px;
+  margin: 65px auto 25px;
+  padding: 16px var(--layout-gutter) 0;
+  border-top: 1px solid #e2e8e2;
+  color: #8b9893;
+  font-size: 10px;
+}
+
+.footer span:first-child {
+  flex: 0 0 auto;
+  color: #55746a;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+}
+
+.footer span:last-child {
+  flex: 1 1 240px;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+@media (max-width: 680px) {
+  .topbar {
+    height: 64px;
+  }
+
+  .brand {
+    font-size: 20px;
+  }
+
+  .topbar-note {
+    font-size: 11px;
+  }
+
+  .footer {
+    margin-top: 45px;
+  }
+}
+
+@media (max-width: 390px) {
+  .topbar-note {
+    max-width: 130px;
+    text-align: right;
+  }
+
+  .footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .footer span:last-child {
+    flex-basis: auto;
+    text-align: left;
+  }
+}

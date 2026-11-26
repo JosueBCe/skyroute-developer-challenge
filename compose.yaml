@@ -1,0 +1,20 @@
+name: skyroute
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+    expose:
+      - "8080"
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    depends_on:
+      - api
+    ports:
+      - "${SKYROUTE_BIND_ADDRESS:-127.0.0.1}:${SKYROUTE_PORT:-8080}:8080"

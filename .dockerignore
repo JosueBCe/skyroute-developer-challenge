@@ -1,0 +1,12 @@
+.git
+.dotnet-cli
+.npm-cache
+.docker-config
+**/bin
+**/obj
+**/node_modules
+**/.angular
+**/dist
+**/coverage
+*.user
+*.suo

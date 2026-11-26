@@ -1,0 +1,194 @@
+<section class="booking-section" id="booking" aria-labelledby="booking-title">
+  <div class="booking-heading">
+    <div>
+      <p class="eyebrow"><span class="eyebrow-line"></span> Almost there</p>
+      <h1 id="booking-title">Your trip, your way.</h1>
+      <p class="section-intro">Add passenger details to reserve this flight.</p>
+    </div>
+    <button class="back-button" type="button" (click)="backToFlights()">← Back to flights</button>
+  </div>
+
+  @if (state.selectedOffer(); as offer) {
+    <div class="booking-layout">
+      <article class="booking-summary">
+        <div class="summary-topline">
+          <span class="summary-label">Selected flight</span>
+          <span class="summary-flight">{{ offer.flightNumber }}</span>
+        </div>
+        <h2>{{ offer.provider }}</h2>
+        <div class="summary-route">
+          <div>
+            <span class="summary-code">{{ offer.originCode }}</span>
+            <strong>{{ offer.departureAt | airportLocalTime }}</strong>
+            <span>{{ offer.departureAt | airportLocalDate }} · local time</span>
+          </div>
+          <div class="summary-middle">
+            <span>{{ offer.durationMinutes | flightDuration }}</span>
+            <span class="route-line"><i></i></span>
+          </div>
+          <div>
+            <span class="summary-code">{{ offer.destinationCode }}</span>
+            <strong>{{ offer.arrivalAt | airportLocalTime }}</strong>
+            <span>{{ offer.arrivalAt | airportLocalDate }} · local time</span>
+          </div>
+        </div>
+        <div class="summary-fare">
+          <div>
+            <span
+              >{{ state.passengerCount() }}
+              {{ state.passengerCount() === 1 ? 'traveler' : 'travelers' }} ·
+              {{ offer.cabinClass === 'FirstClass' ? 'First class' : offer.cabinClass }}</span
+            >
+            <strong
+              >{{ offer.pricePerPassenger | currency: offer.currency : 'symbol-narrow' : '1.2-2' }}
+              <small>each</small></strong
+            >
+          </div>
+          <div class="summary-total">
+            <span>Total for all travelers</span>
+            <strong>{{
+              offer.totalPrice | currency: offer.currency : 'symbol-narrow' : '1.2-2'
+            }}</strong>
+          </div>
+        </div>
+      </article>
+
+      <div class="passenger-card">
+        @if (state.bookingConfirmation(); as confirmation) {
+          <div class="confirmation" role="status" aria-live="polite">
+            <span class="confirmation-check" aria-hidden="true">✓</span>
+            <p class="eyebrow">You’re all set</p>
+            <h2>Booking confirmed</h2>
+            <p>Your flight is reserved. Keep this reference for your records.</p>
+            <div class="reference-box">
+              <span>Confirmation reference</span>
+              <strong>{{ confirmation.bookingReference }}</strong>
+            </div>
+            <div class="confirmation-fare">
+              <span
+                >{{ confirmation.passengerCount }} travelers ·
+                {{
+                  confirmation.pricePerPassenger
+                    | currency: confirmation.currency : 'symbol-narrow' : '1.2-2'
+                }}
+                each</span
+              >
+              <strong>{{
+                confirmation.totalPrice
+                  | currency: confirmation.currency : 'symbol-narrow' : '1.2-2'
+              }}</strong>
+            </div>
+          </div>
+        } @else {
+          <div class="passenger-card-heading">
+            <span class="section-index">02</span>
+            <div>
+              <h2>Passenger details</h2>
+              <p>Your details are only used for this reservation.</p>
+            </div>
+          </div>
+          @if (state.bookingError()) {
+            <div class="notice notice-error form-notice" role="alert">
+              {{ state.bookingError() }}
+            </div>
+          }
+          <form [formGroup]="bookingForm" (ngSubmit)="createBooking()" novalidate>
+            <div class="field-block form-field">
+              <label for="full-name">Full name</label>
+              <input
+                id="full-name"
+                formControlName="fullName"
+                autocomplete="name"
+                placeholder="As shown on your travel document"
+              />
+              @if (
+                bookingForm.controls.fullName.touched &&
+                bookingForm.controls.fullName.hasError('required')
+              ) {
+                <span class="field-error">Enter the passenger’s full name.</span>
+              } @else if (
+                bookingForm.controls.fullName.touched && bookingForm.controls.fullName.invalid
+              ) {
+                <span class="field-error">Use 2 to 80 characters.</span>
+              }
+            </div>
+            <div class="field-block form-field">
+              <label for="email">Email address</label>
+              <input
+                id="email"
+                type="email"
+                formControlName="email"
+                autocomplete="email"
+                [maxlength]="maxEmailLength"
+                placeholder="you@example.com"
+              />
+              @if (
+                bookingForm.controls.email.touched &&
+                bookingForm.controls.email.hasError('required')
+              ) {
+                <span class="field-error">Enter an email address.</span>
+              } @else if (
+                bookingForm.controls.email.touched &&
+                bookingForm.controls.email.hasError('maxlength')
+              ) {
+                <span class="field-error">Use 254 characters or fewer.</span>
+              } @else if (
+                bookingForm.controls.email.touched && bookingForm.controls.email.invalid
+              ) {
+                <span class="field-error">Enter a valid email address.</span>
+              }
+            </div>
+            <div class="field-block form-field">
+              <label for="document-number">{{ state.documentLabel() }}</label>
+              <input
+                id="document-number"
+                formControlName="documentNumber"
+                autocomplete="off"
+                [placeholder]="
+                  state.routeIsInternational() ? '6–12 letters or digits' : '5–12 digits'
+                "
+              />
+              <span class="field-hint">{{
+                state.routeIsInternational() ? 'Use 6–12 letters or digits.' : 'Use 5–12 digits.'
+              }}</span>
+              @if (
+                bookingForm.controls.documentNumber.touched &&
+                bookingForm.controls.documentNumber.hasError('required')
+              ) {
+                <span class="field-error"
+                  >Enter the {{ state.documentLabel().toLowerCase() }}.</span
+                >
+              } @else if (
+                bookingForm.controls.documentNumber.touched &&
+                bookingForm.controls.documentNumber.hasError('pattern')
+              ) {
+                <span class="field-error"
+                  >Check the {{ state.documentLabel().toLowerCase() }} format.</span
+                >
+              }
+            </div>
+            <button class="confirm-button" type="submit" [disabled]="state.bookingLoading()">
+              @if (state.bookingLoading()) {
+                <span class="button-spinner" aria-hidden="true"></span> Reserving
+              } @else {
+                <span>Confirm booking</span><span aria-hidden="true">↗</span>
+              }
+            </button>
+            <p class="secure-note">
+              <span aria-hidden="true">◆</span> Your fare is confirmed by SkyRoute when the
+              reservation is created.
+            </p>
+          </form>
+        }
+      </div>
+    </div>
+  } @else {
+    <div class="state-card notice-error" role="alert">
+      <div>
+        <strong>No flight is selected</strong
+        ><span>Return to search and choose a flight before booking.</span>
+      </div>
+      <button class="text-button" type="button" (click)="backToFlights()">Back to flights</button>
+    </div>
+  }
+</section>

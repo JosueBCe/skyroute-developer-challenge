@@ -1,0 +1,31 @@
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" routerLink="/" aria-label="SkyRoute home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 36 36" fill="none">
+          <path d="M7.5 24.8 28.8 9.7 22 28.3l-4.6-7.1-9.9 3.6Z" fill="currentColor" />
+          <path
+            d="m17.3 21.2 11.5-11.5"
+            stroke="#F6B54A"
+            stroke-width="2.1"
+            stroke-linecap="round"
+          />
+        </svg>
+      </span>
+      <span>skyroute</span>
+    </a>
+    <div class="topbar-note">
+      <span class="live-dot" aria-hidden="true"></span>
+      A clearer way to get there
+    </div>
+  </div>
+</header>
+
+<main id="top" class="page-shell">
+  <router-outlet></router-outlet>
+</main>
+
+<footer class="footer">
+  <span>skyroute</span>
+  <span>Thoughtful journeys begin with a good search.</span>
+</footer>
